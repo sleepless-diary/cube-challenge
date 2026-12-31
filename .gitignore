@@ -1,0 +1,14 @@
+# 构建产物与安装包（发布用 GitHub Releases）
+dist/
+android/
+logs/
+node_modules/
+
+# 本机路径 / 备份 / 临时文件
+%SystemDrive%/
+*.log
+*.tmp
+*.bak-*
+
+# Android 打包脚本含本机 SDK 路径与签名口令，不进公开仓库
+build-apk.ps1
