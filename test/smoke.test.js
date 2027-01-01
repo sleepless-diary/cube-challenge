@@ -517,7 +517,7 @@ const SMOKE = `<script>
             inkAnswer > inkNoAns, 'noAnswer=' + inkNoAns + ' +answer=' + inkAnswer);
           // 回归：答案立方体必须和手画的线同尺度。曾经的 bug —— layout() 用旧画布的绝对像素
           // (S.lastRes.pose 的 A/ox/oy) 重建答案，判定后画布被停靠压矮、笔迹按新焦距缩了一半，
-          // 答案却原地不动 ⇒ 答案比手画的大 2.08 倍、中心偏 149px（用户原话：「画出的立方体明显
+          // 答案却原地不动 ⇒ 答案比手画的大 2.08 倍、中心偏 149px（现象：「画出的立方体明显
           // 和匹配出来的不一样」）。现在走归一化 pose(S.poseNorm) 重建。
           var bb = function (pts) {
             var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -622,7 +622,7 @@ const SMOKE = `<script>
 
       // ★ 退化也必须给直线。fitDragLine 对「点云长短轴比 < 1.5:1」「采样点 < 2」返回 null，
       //   慢画 / 画得短 / 横向蹭得多时很容易命中 —— 旧代码那时退回手绘轨迹，
-      //   于是「直线模式下也画不出直线」（用户实测反馈）。直线模式的承诺是「永远给你一条直线」。
+      //   于是「直线模式下也画不出直线」（实测反馈）。直线模式的承诺是「永远给你一条直线」。
       var ring = [];
       for (var ri = 0; ri < 24; ri++) {
         ring.push({ x: ax + 40 * Math.cos(ri / 24 * 6.2832), y: ay + 40 * Math.sin(ri / 24 * 6.2832) });
@@ -658,7 +658,7 @@ const SMOKE = `<script>
 
     // 直线模式下端点就算吸到了目标，也必须给直线 ——
     // 老代码在这里返回 stab:false，于是「吸到角点」的线全退回手绘曲线，
-    // 看起来就像开关没生效（这是用户报的原始症状）。
+    // 看起来就像开关没生效（这是反馈的原始症状）。
     try {
       var all2 = A.screenSegs(), tgt = all2[all2.length - 1];
       S.snap = true; S.stab = true;
@@ -716,7 +716,7 @@ const SMOKE = `<script>
       cv.dispatchEvent(tev('touchcancel', []));
 
       // 宽容度：真机上两指是先后落下的，中点随便就飘几十 px，慢按也轻松超过 0.7 秒。
-      // 旧阈值 36px / 700ms 会把这些都判成「滑动」—— 这就是用户说的「有时候不灵敏」。
+      // 旧阈值 36px / 700ms 会把这些都判成「滑动」—— 这就是「有时候不灵敏」。
       var realNow = Date.now;
       Date.now = function () { return realNow() + 900; };
       cv.dispatchEvent(tev('touchstart', [tp(300, 300), tp(360, 300)]));
@@ -903,7 +903,7 @@ const SMOKE = `<script>
       A.render();                                  // 复位后能正常画一帧（点阵不该再画）
       ok('复位后渲染一帧不报错', true);
 
-      // ---- 看答案时也必须能推画布（用户实测反馈的回归） ----
+      // ---- 看答案时也必须能推画布（实测反馈的回归） ----
       // 根因：judge() 把 S.screen 从 'play' 改成 'result'，而 touchstart / pointerdown 的
       // 守卫只判 'play' ⇒ 交卷后双指、单指全都推不动。而看答案恰恰是最需要推的时候 ——
       // 消失点经常在画布外几千像素（真机实测见过 2999px），不推过去根本看不到。
@@ -988,7 +988,7 @@ const SMOKE = `<script>
           clientX: r.left + x, clientY: r.top + y
         }));
       };
-      // ★ 画布尺寸（用户 2026-09 反馈「画布太小」）：以前 #app 死写 max-width:860px，
+      // ★ 画布尺寸（2026-09 反馈「画布太小」）：以前 #app 死写 max-width:860px，
       //   1080p 显示器上只占中间一条。断言这个上限别再掉回 860。
       var appMaxW = parseFloat(getComputedStyle(document.querySelector('#app')).maxWidth);
       ok('宽屏下画布能铺开（#app 宽度上限 >= 1200px）', appMaxW >= 1200, 'maxWidth=' + appMaxW + 'px');
@@ -1021,7 +1021,7 @@ const SMOKE = `<script>
       ok('Shift+滚轮 = 旋转（老写法，留着当别名）', Math.abs(A.view().rot - rot0) > 0.2,
         'rot=' + A.view().rot.toFixed(3));
 
-      // ★ Ctrl+滚轮 = 旋转（用户 2026-09 指定的手感），而且此时**不许缩放**
+      // ★ Ctrl+滚轮 = 旋转（2026-09 设定的手感），而且此时**不许缩放**
       A.resetView();
       var rotC = A.view().rot, kCtrl0 = A.view().k;
       wheelAt(cursor.x, cursor.y, 300, false, true);
@@ -1061,7 +1061,7 @@ const SMOKE = `<script>
         'n=' + S.strokes.length + ' home=' + A.viewIsHome());
       A.resetView();
 
-      // ★ 空格 + 左键拖动 = 平移（用户 2026-09 指定的手感；中键/右键照旧）
+      // ★ 空格 + 左键拖动 = 平移（2026-09 设定的手感；中键/右键照旧）
       var keyEv = function (type, key, code) {
         window.dispatchEvent(new KeyboardEvent(type, { key: key, code: code, bubbles: true, cancelable: true }));
       };
@@ -1162,7 +1162,7 @@ const SMOKE = `<script>
       ok('外壳入口：__cube.shortcut("redo") 能重做', A.shortcut('redo') === true && S.strokes.length === nSc,
         'n=' + S.strokes.length);
       ok('外壳入口：未知动作返回 false（不会误伤）', A.shortcut('nope') === false);
-      // ★ 组合键（2026-09-21 用户反馈：想学 Ctrl+Z，结果只记住一个 Z，之后单按 z 也会撤销）
+      // ★ 组合键（2026-09-21 反馈：想学 Ctrl+Z，结果只记住一个 Z，之后单按 z 也会撤销）
       var mkMod = function (key, code, loc, ctrl, shift, alt, meta) {
         return new KeyboardEvent('keydown', {
           key: key, code: code, location: loc,
@@ -1191,7 +1191,7 @@ const SMOKE = `<script>
       ok('老数据向后兼容：没修饰位的旧记录既不丢（光按仍生效）也不乱触（带 Ctrl 不触发）',
         A.keyMatches(mkMod('z', 'KeyZ', 0, false, false, false, false), legacy) === true &&
         A.keyMatches(mkMod('z', 'KeyZ', 0, true, false, false, false), legacy) === false);
-      // ★ 「学完退出回来又变回默认」的真 bug（2026-09-21 用户反馈）：
+      // ★ 「学完退出回来又变回默认」的真 bug（2026-09-21 反馈）：
       //   saveOpts() 原来写的是 st.opts = { persp, cubeLock } —— 整个 opts 换掉，
       //   于是点一下「透视强度」或「形状」就把学来的 undoKey/redoKey 一起抹了。
       //   （面板位置 dockXY 反而是读-改-写，所以只有快捷键会莫名复位。）
@@ -1370,7 +1370,7 @@ const SMOKE = `<script>
         }));
       }
       var box0 = ovEl.getBoundingClientRect();
-      ok('面板默认贴在画布左上角（用户要求再往左靠）',
+      ok('面板默认贴在画布左上角（需求再往左靠）',
         Math.abs(box0.left - cvR.left) < 6 && Math.abs(box0.top - cvR.top) < 6,
         '面板 ' + Math.round(box0.left) + ',' + Math.round(box0.top) +
         ' / 画布 ' + Math.round(cvR.left) + ',' + Math.round(cvR.top));
@@ -1476,7 +1476,7 @@ const SMOKE = `<script>
         var upMsg = card.querySelector('#upMsg');
         ok('空地址时给提示而不是崩', upMsg.className.indexOf('bad') >= 0 && upMsg.textContent.indexOf('地址') >= 0,
           upMsg.textContent.slice(0, 40));
-        // ★ 地址框边输边存（2026-09-21 用户反馈：输完直接退出去，地址又变回老值）
+        // ★ 地址框边输边存（2026-09-21 反馈：输完直接退出去，地址又变回老值）
         upAddr.value = '10.1.2.3:8765';
         upAddr.dispatchEvent(new Event('input', { bubbles: true }));
       }
@@ -1497,7 +1497,7 @@ const SMOKE = `<script>
       }
     } catch (e) { return bail('训练日志', e); }
 
-    // ---- 6. 闪现模式：闪一个立方体 → 凭第一印象画 → 位置/大小/角度随意（用户 2026-09-21 加的需求）----
+    // ---- 6. 闪现模式：闪一个立方体 → 凭第一印象画 → 位置/大小/角度随意（2026-09-21 新增需求）----
     try {
       ok('菜单上有「闪现模式」入口', !!document.querySelector('.mode[data-mode="flash"]'),
         val(document.querySelector('.mode[data-mode="flash"] .ds'), 'textContent'));
@@ -1547,7 +1547,7 @@ const SMOKE = `<script>
         val(document.querySelector('#hint'), 'textContent').indexOf('记住') < 0,
         val(document.querySelector('#hint'), 'textContent'));
 
-      // 凭记忆画一遍：把题面立方体整幅挪到右下角（这就是用户说的「位置随意」）
+      // 凭记忆画一遍：把题面立方体整幅挪到右下角（这就是「位置随意」）
       A.resetView();
       var offN = { x: 200 / S.core.f, y: 140 / S.core.f };
       A.idealNorm().forEach(function (s) {
@@ -1573,7 +1573,7 @@ const SMOKE = `<script>
         (cardF.indexOf('远面比例') >= 0 || cardF.indexOf('远面形状') >= 0));
       // ★ 回归：闪现模式里点「换一题」/「重画这题」必须还是闪现模式。
       //   旧代码的「换一题」掉进通用的 else 分支，写死了 study:true ⇒ 点了就从
-      //   「凭第一印象」变成「给你一个面」，用户实测反馈「再来一局会到正常模式」。
+      //   「凭第一印象」变成「给你一个面」，实测反馈「再来一局会到正常模式」。
       var seedBefore = S.seed;
       document.querySelector('#rcNext').click();
       ok('闪现模式点「换一题」仍然是闪现模式（旧代码掉进学习模式）',

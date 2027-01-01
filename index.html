@@ -16,7 +16,7 @@
     font-size:15px;line-height:1.45;
   }
   /* ★ 电脑版画布够不够大，全看这一行：以前死写 max-width:860px，1080p 显示器上只占中间一条
-   （用户 2026-09 反馈「画布太小」）。放到 1400px —— 手机/平板本来就比这窄，等于只对宽屏生效；
+   （2026-09 反馈「画布太小」）。放到 1400px —— 手机/平板本来就比这窄，等于只对宽屏生效；
    #stage 是 flex:1，会跟着变宽，#cv 按新尺寸重算投影（f ∝ min(w,h)），立方体也跟着变大。 */
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1400px;margin:0 auto}
 
@@ -1028,7 +1028,7 @@
 
   <div id="stage">
     <!-- 不要 tabindex：WebView 里可聚焦的 canvas 一收到键盘事件就会被当成"要输入"，
-     从而勾出输入法（用户 2026-12-08 报「按撤回键会弹键盘」）。 -->
+     从而勾出输入法（2026-12-08 反馈「按撤回键会弹键盘」）。 -->
 <canvas id="cv"></canvas>
     <div id="hint"></div>
     <div id="toast" class="hide"></div>
@@ -1956,7 +1956,7 @@ var CubeCore = (function () {
   //      纵深画长/画短之后，「最近端点」就不再等于正确配对（实测 t ≥ 1.25 时纵深棱会被数成
   //      5~8 条、t = 3 时 25% 的题直接崩）。所以这里拿几组候选配对各算一遍，取残差最小的。
   // ── 闪现模式：把「凭第一印象画的立方体」对齐到题面立方体 ────────────────────────
-  // 用户原话（2026-09-21）：「快速闪一个立方体，然后我根据第一印象画出来，位置随意，以我画的位置为准」。
+  // 闪现模式（2026-09-21）：快速闪一个立方体，凭第一印象画出来；位置随意，以画的位置为准。
   // 所以对齐必须吸收**平移 + 缩放 + 旋转**（相似变换）—— 这三样「记不住」不该扣分；
   // 剩下的差异才是真本事：消失点往哪收、远面缩了多少、角点有没有收拢。
   // 做法 = ICP（迭代最近点）：先「重心对齐 + RMS 半径比」起手，再反复
@@ -3538,7 +3538,7 @@ var CubeCore = (function () {
     cleanSegs: cleanSegs, assembleCube: assembleCube, buildCubePose: buildCubePose,
     depthCube: depthCube, fitDepthFrame: fitDepthFrame, fitDepthWith: fitDepthWith,
     fitDepthBest: fitDepthBest, FAR_FIT_TOL: FAR_FIT_TOL,
-    // 闪现模式（2026-09-21 用户加的需求）
+    // 闪现模式（2026-09-21 新增需求）
     simFromPairs: simFromPairs, simInvert: simInvert, frameApply: frameApply,
     flashFit: flashFit, simCube: simCube, scoreFlash: scoreFlash,
     fitCube: fitCube, scoreFree: scoreFree, segSegDist: segSegDist, FREE_WEIGHTS: FREE_WEIGHTS,
@@ -3604,7 +3604,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     persp: 'mid',         // 透视强度：weak / mid / strong（只影响出题时的相机距离 dist）
     angle: 'mix',         // 角度难度：std / mix / hard（见内核 ANGLE_LEVELS；只影响出题姿态）
     cubeLock: false,      // false = 允许长方体；true = 严格正方体。出题与自由模式反推共用这一个开关
-    // 闪现模式（2026-09-21 用户加的需求）：闪一个立方体 → 凭第一印象画 → 位置/大小/角度都随意
+    // 闪现模式（2026-09-21 新增需求）：闪一个立方体 → 凭第一印象画 → 位置/大小/角度都随意
     flash: false,         // 这一轮是闪现模式
     flashOn: false,       // 正在闪（这段时间不许落笔）
     flashMs: 1500,        // 闪多久
@@ -3707,7 +3707,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     delete st.opts.undoKey; delete st.opts.redoKey;
     saveStore(st);
   }
-  // ★ 组合键也要能学（2026-09-21 用户反馈：想学 Ctrl+Z，结果只记住一个 Z，之后单按 z 就撤销）。
+  // ★ 组合键也要能学（2026-09-21 反馈：想学 Ctrl+Z，结果只记住一个 Z，之后单按 z 就撤销）。
   //   办法：学的时候把当时按着的 Ctrl/Shift/Alt/Win **一起存**，比对时四个修饰位都要一模一样。
   //   老记录没有修饰位字段 —— 一律按「这位没按」算，等价于「必须光按那个键」，
   //   所以旧数据不需要迁移：光按仍然生效，按住 Ctrl 不会再误触发它。
@@ -3884,7 +3884,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
 
   // 什么时候允许「推画面」。
   // ★ 注意交卷那一刻 judge() 会把 S.screen 从 'play' 改成 'result' —— 所以只判 'play'
-  //   会导致「看完答案就推不动画布了」（用户实测反馈）。看答案正是最需要推的时候：
+  //   会导致「看完答案就推不动画布了」（实测反馈）。看答案正是最需要推的时候：
   //   消失点常常在画布外几千像素，不推过去根本看不到。
   //   主菜单 / 训练日志 / 整局总结页不给推（那些页面画布上的东西没有查看价值）。
   function canPan() {
@@ -3921,7 +3921,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
       var out = { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
       // ★ 必须把 stab 一起带过来！drawStrokes 读的是**这份副本**的 s.stab，
       //   漏掉它 ⇒ s.stab 恒为 undefined ⇒ !s.stab 恒真 ⇒ 永远画手绘轨迹，
-      //   于是「直线模式下预览是直线、落笔却变回曲线」（用户实测反馈）。
+      //   于是「直线模式下预览是直线、落笔却变回曲线」（实测反馈）。
       out.stab = !!s.stab;
       // 手绘轨迹（转回屏幕坐标）：画线要用它，评直线度也要用它。
       // 内核的 cleanSegs 只读 x1..y2 四个字段，多挂字段是安全的。
@@ -3993,7 +3993,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     var a = d.start;                 // 起点：pointerdown 时已经吸附过
     // 直线模式（稳定 开）：不管端点有没有吸到东西，都把手绘轨迹拟成一条直线。
     // —— 之前这里只要 end.hit 就先返回 stab:false，于是「吸到角点」的线全退回手绘曲线，
-    //    看起来就像开关没生效（用户实测反馈）。
+    //    看起来就像开关没生效（实测反馈）。
     // ★ 还要兜住 fitDragLine 的退化：它对「点云长短轴比 < 1.5:1」「采样点 < 2」等情况返回 null，
     //   慢画 / 画得短 / 横向蹭得多的时候很容易命中 —— 那时旧代码退回手绘轨迹，
     //   于是「直线模式下也画不出直线」（用户第二个反馈）。直线模式的承诺就是「给你一条直线」，
@@ -4206,7 +4206,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     for (var i = 0; i < 3; i++) {
       var vp = viewOf(cube.families[i].vp);
       // ★ 十字标记画在**真实位置** vp，只把虚线截到画布边缘。
-      //   之前标记也被 clipToCanvas 挪到边上 ⇒「消失点的位置和真实的不一样」（用户反馈）。
+      //   之前标记也被 clipToCanvas 挪到边上 ⇒「消失点的位置和真实的不一样」（反馈）。
       //   真实位置可能在画布外很远处 —— 那正是需要能平移/缩放画布的理由。
       var onScreen = vp.x > 0 && vp.x < W() && vp.y > 0 && vp.y < H();
       var d = Math.hypot(vp.x - cen.x, vp.y - cen.y);
@@ -4287,14 +4287,14 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     // 于是「用鼠标点过页面之后蓝牙键盘就能用了」。
     // ★ 不再给 canvas 抢焦点。原来这里 cv.focus() 是为了「点过页面之后蓝牙键盘能收到键」，
     //   但安卓上 <canvas tabindex=0> 一有焦点就被当成可输入区域 ⇒ 按宏键盘的「撤回」键
-    //   会弹出输入法（用户 2026-12-08 报）。键盘监听本来就挂在 window 上，不需要焦点。
+    //   会弹出输入法（2026-12-08 反馈）。键盘监听本来就挂在 window 上，不需要焦点。
     if (!canPan()) return;
     // 多指手势中不许起笔：第二根手指也会发 pointerdown，不挡住的话
     // 它会在两指滑动时悄悄生成一条线。
     if (S.gest || S.nav || S.pan || S.touchN >= 2) return;
     var raw = evPos(e);
     // ★ 鼠标的平移：空格+左键 / 中键 / 右键拖动。左键在画图阶段必须留给画线，
-    //   所以只有**按着空格**时才让位给平移（用户 2026-09 指定的手感，跟画图软件一致）；
+    //   所以只有**按着空格**时才让位给平移（2026-09 设定的手感，跟画图软件一致）；
     //   中键/右键是老的写法，继续留着。看答案时左键直接就能平移（那时反正画不了线）。
     if (S.showAnswer || S.spaceDown || e.button === 1 || e.button === 2) {
       cv.setPointerCapture(e.pointerId);
@@ -4313,7 +4313,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
   // 右键拖动平移时别弹出浏览器菜单（在 canvas 上右键没有别的用途）
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   // ★ 鼠标滚轮 = 以**光标所在点**为锚缩放（和手机捏合一个道理，锚点在手指/光标下面）。
-  //   **Ctrl+滚轮 = 旋转**（用户 2026-09 指定的手感；Shift+滚轮是老的写法，继续留着当别名）。
+  //   **Ctrl+滚轮 = 旋转**（2026-09 设定的手感；Shift+滚轮是老的写法，继续留着当别名）。
   //   缩放/旋转都走 navAbout()，与双指手势共用同一套数学，所以两种操作的手感一致。
   //   passive:false 才能 preventDefault（否则页面会跟着滚、Ctrl+滚轮还会触发浏览器缩放）。
   cv.addEventListener('wheel', function (e) {
@@ -4468,7 +4468,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
 
   // ---------------------------------------------------------- 结果面板的位置
   // 存的是**归一化比例**（相对 #stage 的宽高），所以换尺寸/旋转后还停在相对同一个地方；
-  // 默认 {0,0} = 贴左上角（用户要求「再往左边靠一点」，直接从 10px 挪到 4px 再对齐到 0）。
+  // 默认 {0,0} = 贴左上角（需求「再往左边靠一点」，直接从 10px 挪到 4px 再对齐到 0）。
   function dockHome() {
     var o = (loadStore().opts || {}).dockXY;
     return (o && isFinite(o.x) && isFinite(o.y)) ? o : { x: 0, y: 0 };
@@ -4539,7 +4539,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     } else if (mode === 'free') {
       S.plan = [{ practice: false, seed: freshStudySeed(), free: true }];
     } else if (mode === 'flash') {
-      // 闪现模式：和自由模式一样是「画整个立方体」，但不给面 —— 只闪一下（用户 2026-09-21 的要求）
+      // 闪现模式：和自由模式一样是「画整个立方体」，但不给面 —— 只闪一下（2026-09-21 的需求）
       S.plan = [{ practice: false, seed: freshStudySeed(), flash: true }];
     } else {
       S.plan = [{ practice: false, seed: freshStudySeed(), study: true }];
@@ -4577,7 +4577,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     S.strokes = []; S.undone = []; S.gest = null; S.nav = null; S.pan = null; S.touchN = 0; S.drag = null; S.lastRes = null; S.showAnswer = false;
     // ★ 每一轮开始都把视角复位。
     //   不然上一轮你为了看消失点把画面推到很远/缩得很小，下一轮一出题就是那个怪视角，
-    //   连题目在哪儿都找不到（用户实测反馈「开始绘制时视角自动复位」）。
+    //   连题目在哪儿都找不到（实测反馈「开始绘制时视角自动复位」）。
     resetView();
     // 出题带三项设置：透视强度（dist 区间 + farRatio 上限）、形状锁定（要不要摇三条棱长）
     var pl = (C.PERSP_LEVELS && C.PERSP_LEVELS[S.persp]) || { lo: 4.2, hi: 8.8, farMax: 0.80 };
@@ -4816,7 +4816,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
         hideOverlays(); beginRound();
       } else if (S.mode === 'flash') {
         // ★ 闪现模式的「换一题」必须还是闪现模式。原来这里掉进 else，换成了 study:true
-        //   ⇒ 点一下就从「凭第一印象」变成「给你一个面」，用户实测反馈就是这个。
+        //   ⇒ 点一下就从「凭第一印象」变成「给你一个面」，实测反馈就是这个。
         S.plan[0] = { practice: false, seed: freshStudySeed(), flash: true };
         hideOverlays(); beginRound();
       } else {
@@ -4889,7 +4889,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
   // ── 训练日志传到电脑 ──────────────────────────────────────────────────────
   // 电脑上跑 `node log-server.js`，它会打印自己的地址（Tailscale IP:8765）。
   // 平板上把地址填进输入框，点「传过去」→ POST JSON → 电脑存成 logs\cube-log-*.json。
-  // 之所以用 HTTP POST 而不是 adb：用户明确要求「不要用 adb，我以后 tailscale 会常开的，直接传吧」。
+  // 之所以用 HTTP POST 而不是 adb：需求明确「不要用 adb，我以后 tailscale 会常开的，直接传吧」。
   var DEFAULT_UP = '127.0.0.1:8765';   // 默认本机地址，可在界面里改
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -5033,7 +5033,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     $('#rcMenu').onclick = backToMenu;
     var upBtn = $('#upSend');
     if (upBtn) upBtn.onclick = uploadLog;   // 朋友版没有这个按钮（UPLOAD_ON=false）—— 不判空会当场 TypeError
-    // ★ 边输边存（2026-09-21 用户反馈「退出回来地址又变回去了」）：
+    // ★ 边输边存（2026-09-21 反馈「退出回来地址又变回去了」）：
     //   以前只有点「传过去」才写进 store，输完直接退出去这一趟就白输了。
     //   清空输入框 = 存空串 —— upBoxHtml 里 url 是假值就回落到内置默认，所以「清空」也有意义。
     (function () {
@@ -5298,7 +5298,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     S.touchN = e.touches.length;
     // 注意这里**没有** S.showAnswer 的判断：看完答案正是最需要把画面推过去看消失点的时候。
     // canPan() = play 或 result（交卷后 judge 会把 screen 改成 'result'，只判 'play' 会让
-    // 「看答案时推不动画布」—— 用户实测反馈就是这个）。
+    // 「看答案时推不动画布」—— 实测反馈就是这个）。
     if (!canPan() || e.touches.length < 2) return;
     if (S.gest || S.nav) return;              // 已经在识别一次手势了，别用新起点覆盖它
     var m = touchMid(e.touches);
@@ -5379,7 +5379,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
       return;
     }
     if (S.screen === 'light') return;
-    // ② 学来的小键盘按键。放在最前面：用户是**明确指定**过它们的，优先级最高。
+    // ② 学来的小键盘按键。放在最前面：这些是**明确指定**过的，优先级最高。
     //    比对带 location，所以「小键盘回车」不会把「主键盘回车 = 交卷」抢走。
     var lk = learnedKeys();
     if (keyMatches(e, lk.undo)) { e.preventDefault(); if (doUndo()) toast('撤销'); return; }
@@ -5387,7 +5387,7 @@ if (typeof globalThis !== 'undefined') globalThis.CubeCore = CubeCore;
     if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
     if (mod && k === 'y') { e.preventDefault(); doRedo(); return; }
     if (mod && k === '0') { e.preventDefault(); resetView(); return; }
-    // ③ ★ 空格按住 = 平移模式（用户 2026-09 指定的手感：空格 + 左键拖动 = 移动画面）。
+    // ③ ★ 空格按住 = 平移模式（2026-09 设定的手感：空格 + 左键拖动 = 移动画面）。
     //    这里只记状态、换光标，不动视图；画图时把默认行为吃掉，免得按空格页面跟着滚。
     if (k === ' ' || e.code === 'Space') {
       S.spaceDown = true;

@@ -11,7 +11,7 @@
 #   所以改完 index.html，重新跑一次本脚本（和 build-apk.ps1）就行。
 # ★ 「朋友版」同样不是第二套实现：同一份 html，只把里面那一行 `var UPLOAD_ON = true;`
 #   翻成 false —— 上传是 POST 到我自己电脑上跑的 log-server.js，朋友没有那台电脑，
-#   留一个连不上的框只会让人困惑（用户 2026-09 反馈「成绩上传关了」）。
+#   留一个连不上的框只会让人困惑（2026-09 反馈「成绩上传关了」）。
 #   这一步交给 node make-friend.js，它同时把说明书里那段上传说明也换掉。
 
 param([switch]$Friend)
